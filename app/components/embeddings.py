@@ -9,7 +9,7 @@ def get_embedding_model():
         logger.info("Initializing your Huggingface model....")
 
         model = HuggingFaceEmbeddings(
-            model_name = ""
+            model_name = "sentence-transformers/all-MiniLM-L6-v2"
         )
         logger.info("Huggingface embedding model loaded succesfully...")
         return model
