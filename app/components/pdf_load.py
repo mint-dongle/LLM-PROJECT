@@ -37,7 +37,7 @@ def create_text_chunks(documents):
     try:
         if not documents:
             raise CustomException("No documents were found.")
-        logger.info(f"Splitting {len(documents)} len of doc... into chunks.")
+        logger.info(f"Splitting {len(documents)} len of docs... into chunks.")
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size = CHUNK_SIZE,
             chunk_overlap = CHUNK_OVERLAP
