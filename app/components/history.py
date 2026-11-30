@@ -107,4 +107,70 @@ def conversation_exists(conversation_id):
         (conversation_id,)
     ).fetchone()
     conn.close()
-    return result is not None
+    return result is not None 
+
+# save message 
+def save_message(conversation_id,role,content):
+    conn = get_connection()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    c = conn.cursor()
+    c.execute("""
+        INSERT INTO messages
+        (conversation_id, role, content, time)
+        VALUES (?,?,?,?)
+    """,(conversation_id,role,content,now))
+
+# this helps to display recently active chat in top
+    c.execute("""
+        UPDATE conversations
+        SET updated_at = ?
+        WHERE id = ?
+    """(now, conversation_id))
+    conn.commit()
+    conn.close()
+
+# all conversation pannel
+
+def get_converation():
+    conn = get_connection()
+    #retrieve all chat
+    rows = conn.execute("""
+        SELECT c.id, c.title, c.created_at, c.updated_at
+        (
+            SELECT content FROM messages
+            WHERE conversation_id = c.id
+            AND role = 'user'
+            ORDER BY ASC
+            LIMIT 1
+        ) As first_question
+        FROM conversations c
+        ORDER BY c.updated_at DESC, c.id DESC
+    """).fetchall()
+    conn.close()
+    return rows
+
+# get all messages from a conversation
+def get_messages(conversation_id):
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT id, role, content, time
+        FROM messages
+        WHERE conversation_id = ?
+        ORDER BY id ASC
+    """,(conversation_id,)).fetchall()
+    conn.close()
+    return rows
+
+def get_conversation_history(coversation_id, limit=10):
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT role, content
+        FROM messages
+        WHERE conversation_id = ?
+        ORDER BY id DESC
+        LIMIT ?
+    """,(coversation_id, limit)).fetchall()
+    conn.close()
+
+
