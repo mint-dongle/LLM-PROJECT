@@ -164,9 +164,15 @@ def need_web_search(question, documents):
 
     if not documents:
         return True
+    
     stop_words = {
-        "what","when","where","which","who","how"
+        "what", "when", "where", "which", "who",
+        "why", "how", "is", "are", "the", "a",
+        "an", "of", "to", "in", "on", "for",
+        "with", "and", "or", "can", "do", "does",
+        "my", "me", "it", "this", "that"
     }
+    
     # extract meaningfull words
     terms = {
         word for word in re.findall(r"[a-zA-Z]{3,}", question_lower)
