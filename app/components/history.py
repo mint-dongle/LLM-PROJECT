@@ -172,5 +172,25 @@ def get_conversation_history(coversation_id, limit=10):
         LIMIT ?
     """,(coversation_id, limit)).fetchall()
     conn.close()
+    rows = list(reversed(rows))
 
+    return "\n".join(
+        f"{row['role'].capitalize()} : {row['content']}"
+        for row in rows
+    )
 
+def delete_chat(conversation_id):
+    conn = get_connection()
+    conn.execute(
+        "DELETE FROM conversations WHERE id = ?",
+        (conversation_id,)
+    )
+    conn.commit()
+    conn.close()
+
+def clear_history():
+    conn = get_connection()
+    conn.execute("DELETE FROM messages")
+    conn.execute("DELETE FROM conversations")
+    conn.commit()
+    conn.close()
