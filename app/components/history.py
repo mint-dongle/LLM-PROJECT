@@ -132,7 +132,7 @@ def save_message(conversation_id,role,content):
 
 # all conversation pannel
 
-def get_converation():
+def get_conversation():
     conn = get_connection()
     #retrieve all chat
     rows = conn.execute("""

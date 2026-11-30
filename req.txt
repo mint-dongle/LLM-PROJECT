@@ -4,7 +4,7 @@ langchain_huggingface==0.3.1
 langchain_groq==0.3.8
 huggingface_hub
 pypdf
-flash
+flask
 python-dotenv
 faiss-cpu
 sentence-transformers==5.1.1
