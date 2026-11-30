@@ -183,3 +183,37 @@ def need_web_search(question, documents):
     overlap = terms.intersection(document_terms)
 
     return len(overlap) / len(terms) < 0.20
+
+
+def create_qa_components():
+    try:
+        db = load_vector_store()
+        if db is None:
+            raise ValueError("Faiss Database not found...")
+        llm = load_llm()
+        if llm is None:
+            raise ValueError("Groq LLM loading failed...")
+        retriever = db.as_retriever(
+            search_kwargs = {"k":3}
+        )
+        return retriever, llm, set_custom_prompt()
+    except Exception as e:
+        error_message = CustomException("Failed to create QA Components.",e)
+        logger.error(str(error_message))
+        raise
+
+# main chain
+def create_qa_chain():
+    try:
+        from langchain.chains import RetrievalQA
+        retriever, llm, _ = create_qa_components()
+        #chain create
+        return RetrievalQA.from_chain_type(
+            llm = llm,
+            chain_type = "stuff",
+            retriever = retriever
+        )
+    except Exception as e:
+        error_message = CustomException("Failed to create QA chain...",e)
+        logger.error(str(error_message))
+        return None
